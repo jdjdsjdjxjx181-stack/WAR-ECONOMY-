@@ -204,16 +204,22 @@ func _map_input(event: InputEvent) -> void:
 		pressed = true
 	if not pressed:
 		return
-	selected = -1
+	var previous_selected := selected
+	var found := -1
 	for i in range(groups.size()):
 		if groups[i].side == 1 and groups[i].pos.distance_to(pos) < 25:
-			selected = i
+			found = i
 			break
-	if selected >= 0:
+	if found >= 0:
+		selected = found
 		_status("Выбрана группа: " + groups[selected].kind)
-	elif selected < 0:
-		# A tap on open map sends the previously selected group if one exists.
-		_status("Выберите свою группу, затем задайте ей область назначения.")
+	elif previous_selected >= 0 and previous_selected < groups.size():
+		selected = previous_selected
+		groups[selected].target = pos
+		_status("Группа направлена к выбранной области.")
+	else:
+		selected = -1
+		_status("Сначала выберите свою группу.")
 	board.queue_redraw()
 
 func _buy(kind: String) -> void:
